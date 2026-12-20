@@ -1,0 +1,8 @@
+{
+  "appId": "com.taichannn.flatwormduel",
+  "appName": "勝った方がパパ",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
