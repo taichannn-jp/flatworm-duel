@@ -37,6 +37,7 @@
   /* ---------- toast: small, top side, never centre ---------- */
   #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:12px;z-index:6;max-width:min(72vw,340px);background:rgba(4,32,44,.72);border:1px solid rgba(160,230,220,.35);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;backdrop-filter:blur(6px)}
   #toast.on{opacity:1;transform:none}
+  #toast.belowInject{top:calc(env(safe-area-inset-top,0px) + 124px)}
   #toast small{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:2px}
 
   /* ---------- controls: translucent circles, thin rim, line icons ---------- */
@@ -57,6 +58,24 @@
   #btnParry{right:84px;bottom:0}
   #btnFeint{right:78px;bottom:82px;width:58px;height:58px}
   #btnFeint svg{width:30px;height:30px}
+
+  /* ---------- injection gauge: small, top centre under the clock ---------- */
+  #inject{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translate(-50%,-6px);z-index:6;width:min(62vw,300px);background:rgba(4,32,44,.72);border:1px solid rgba(255,209,102,.55);border-radius:12px;padding:7px 12px 8px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;backdrop-filter:blur(6px)}
+  #inject.on{opacity:1;transform:translate(-50%,0)}
+  #inject .irow{display:flex;align-items:center;gap:8px}
+  #injectLabel{font-size:12.5px;font-weight:900;letter-spacing:.1em;color:#ffd166;white-space:nowrap}
+  #inject.def{border-color:rgba(255,143,171,.6)}
+  #inject.def #injectLabel{color:#ff8fab}
+  #injectArrow{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
+  #injectArrow svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+  #inject.def #injectArrow{display:none}
+  #injectBar{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);overflow:hidden}
+  #injectBar i{display:block;height:100%;width:16%;border-radius:5px;background:linear-gradient(90deg,#ffb35c,#ffd166);transition:width .08s linear}
+  #inject.falling #injectBar i{background:linear-gradient(90deg,#ff5964,#ff8fab)}
+  #injectHint{font-size:10.5px;font-weight:700;opacity:.92;margin-top:4px;line-height:1.4;text-align:center}
+  .act.injectPulse{animation:injectPulse .55s ease-in-out infinite alternate;border-color:#ffd166}
+  @keyframes injectPulse{from{box-shadow:0 0 0 0 rgba(255,209,102,.0)}to{box-shadow:0 0 0 7px rgba(255,209,102,.35)}}
+  @media (prefers-reduced-motion: reduce){.act.injectPulse{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,.4)}}
 
   #btnSettings{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);right:12px;z-index:7;width:40px;height:40px;border-radius:50%;background:rgba(6,40,54,.4);border:1.5px solid rgba(255,255,255,.45);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
   #btnSettings svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -137,12 +156,21 @@
 
 <div id="toast" role="status"></div>
 
+<div id="inject" aria-hidden="true">
+  <div class="irow">
+    <span id="injectLabel">注入中</span>
+    <span id="injectArrow"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+    <div id="injectBar"><i></i></div>
+  </div>
+  <div id="injectHint"></div>
+</div>
+
 <button id="btnSettings" aria-label="設定">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
 </button>
 <div id="settings">
   <h3>あそびかた</h3>
-  <p>先に相手の体へ剣先を当てた方が勝ち＝パパ。刺された方がママになって卵を育てます。先に2本取った方の勝ち。突きの空振りと、受け流しの空振りは大きな隙。フェイントで相手の受け流しを誘ってから突こう。</p>
+  <p>刺しただけでは勝ちにならない。刺さったら注入フェーズ：相手が暴れる方向へスティックで追従しながら突きボタンを長押しして、注入ゲージを満タンにして初めて一本。逆に刺されたら、スティックを素早く振るか盾ボタンを連打して振りほどこう。先に2本取った方がパパ、刺されて注入された方がママになって卵を育てます。突きと受け流しの空振りは大きな隙。フェイントで相手の受け流しを誘ってから突こう。</p>
   <div class="rowbtns">
     <button class="chip" id="btnSound">音：オン</button>
     <button class="chip" id="btnRestart">最初から</button>
@@ -169,11 +197,11 @@
   <div class="kicker">海の豆知識、そのまま決闘</div>
   <h1>勝った方が<span class="papa">パパ</span></h1>
   <p class="sub">ヒラムシのペニス・フェンシング決闘</p>
-  <p class="trivia">海のヒラムシは<b>雌雄同体</b>。卵を育てる負担が大きいので、どちらも負担の少ない<b>父親役</b>を勝ち取ろうと、体を立てて短剣のような器官を剣のように振り回して決闘します。先に相手を突き刺した方が<b>パパ</b>、刺された方が<b>ママ</b>になって受精卵を育てる。攻防は最大で<b>1時間</b>続くことも。</p>
+  <p class="trivia">海のヒラムシは<b>雌雄同体</b>。卵を育てる負担が大きいので、どちらも負担の少ない<b>父親役</b>を勝ち取ろうと、体を立てて短剣のような器官を剣のように振り回して決闘します。相手を突き刺して<b>注入しきった</b>方が<b>パパ</b>、刺されて注入された方が<b>ママ</b>になって受精卵を育てる。刺しただけでは決まらない——暴れる相手を押さえて注入を完了させて、初めて父親が決まる。攻防は最大で<b>1時間</b>続くことも。</p>
   <div class="legend">
     <div><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg></span>左スティック：移動・上下</div>
-    <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20L16.5 7.5"/><path d="M16.5 7.5L21 3l-1.2 5.7-3.3-1.2z"/></svg></span>大きいボタン：突き</div>
-    <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.4v5.4c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.4z"/></svg></span>盾：受け流し／後ろで回避</div>
+    <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20L16.5 7.5"/><path d="M16.5 7.5L21 3l-1.2 5.7-3.3-1.2z"/></svg></span>大きいボタン：突き／刺さったら長押しで注入</div>
+    <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 2.4v5.4c0 4.6-3 7.9-7 9.7-4-1.8-7-5.1-7-9.7V5.4z"/></svg></span>盾：受け流し／後ろで回避／刺されたら連打で振りほどく</div>
     <div><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 17c5 1 11-2 14-8"/><path d="M18 9l-1-4M18 9l-4 1"/></svg></span>波：フェイント</div>
   </div>
   <div class="difflabel">あいての強さ</div>
@@ -183,7 +211,7 @@
     <button class="chip" data-diff="hard">本気</button>
   </div>
   <button class="start" id="btnStart">決闘をはじめる</button>
-  <p class="fine">制限時間は本物どおり最大1時間（ゲーム内時計が高速で進みます）。先に2本取った方がパパです。</p>
+  <p class="fine">制限時間は本物どおり最大1時間（ゲーム内時計が高速で進みます）。刺して注入しきって一本、先に2本取った方がパパです。</p>
 </section>
 
 <section class="panel" id="resultPanel" hidden>
@@ -194,12 +222,13 @@
     <div><b id="statTime">0:00</b><span>決闘時間（ゲーム内）</span></div>
     <div><b id="statParry">0</b><span>受け流し成功</span></div>
     <div><b id="statFeint">0</b><span>フェイント</span></div>
+    <div><b id="statInject">0</b><span>注入完了</span></div>
   </div>
   <div class="btnrow">
     <button class="start" id="btnRematch">もう一戦</button>
     <button class="ghost" id="btnResultTitle">タイトルへ</button>
   </div>
-  <p class="fine">豆知識：ヒラムシ同士の決闘は、どちらも卵を育てる負担の大きい母親役を避けたいから起こります。勝った方が父親、負けた方が母親——それがこの海のルールです。</p>
+  <p class="fine">豆知識：ヒラムシ同士の決闘は、どちらも卵を育てる負担の大きい母親役を避けたいから起こります。刺して注入しきった方が父親、注入された方が母親——それがこの海のルールです。</p>
 </section>
 
 <div id="errbox"></div>
@@ -455,14 +484,16 @@ for(var ri=0;ri<6;ri++){
 }
 
 /* bubbles + plankton */
+var _bubbleTex=null;
 function bubbleSprite(){
+  if(_bubbleTex)return _bubbleTex;
   var c=document.createElement('canvas');c.width=c.height=64;
   var g=c.getContext('2d');
   g.strokeStyle='rgba(230,255,250,0.95)';g.lineWidth=4;
   g.beginPath();g.arc(32,32,24,0,7);g.stroke();
   g.fillStyle='rgba(255,255,255,0.9)';
   g.beginPath();g.arc(23,22,6,0,7);g.fill();
-  var t=new THREE.CanvasTexture(c);return t;
+  _bubbleTex=new THREE.CanvasTexture(c);return _bubbleTex;
 }
 var BUB=130,bubPos=new Float32Array(BUB*3),bubSpd=[];
 for(var bi=0;bi<BUB;bi++){
@@ -828,9 +859,9 @@ function updateBody(f,time,dt){
 
 /* ================= game state ================= */
 var DIFF={
-  easy:  {label:'ゆったり',react:0.4, speed:0.72,aggro:0.55,parrySkill:0.35,punishDelay:0.45,feintUse:false,evadeUse:false,stamAtk:58,atkRange:1.92},
-  normal:{label:'ふつう',  react:0.23,speed:1.0, aggro:0.8, parrySkill:0.65,punishDelay:0.18,feintUse:true, evadeUse:true, stamAtk:42,atkRange:2.12},
-  hard:  {label:'本気',    react:0.14,speed:1.14,aggro:1.0, parrySkill:0.9, punishDelay:0.07,feintUse:true, evadeUse:true, stamAtk:34,atkRange:2.15}
+  easy:  {label:'ゆったり',react:0.4, speed:0.72,aggro:0.55,parrySkill:0.35,punishDelay:0.45,feintUse:false,evadeUse:false,stamAtk:58,atkRange:1.92,injectRate:13},
+  normal:{label:'ふつう',  react:0.23,speed:1.0, aggro:0.8, parrySkill:0.65,punishDelay:0.18,feintUse:true, evadeUse:true, stamAtk:42,atkRange:2.12,injectRate:17},
+  hard:  {label:'本気',    react:0.14,speed:1.14,aggro:1.0, parrySkill:0.9, punishDelay:0.07,feintUse:true, evadeUse:true, stamAtk:34,atkRange:2.15,injectRate:21}
 };
 var G={
   mode:'title', /* title | intro | fight | roundEnd | matchEnd */
@@ -839,7 +870,8 @@ var G={
   timeLeft:90, /* real seconds; displayed as a 60:00 game clock */
   suddenDeath:false,
   modeT:0,slowmo:1,shake:0,zoom:0,
-  stats:{parry:0,feint:0,thrust:0},
+  stats:{parry:0,feint:0,thrust:0,inject:0},
+  inject:null,slowT:0,
   winner:null,elapsed:0,bubbleT:2.5,playerParryRecent:0,playerParryWindow:0
 };
 var ARENA_X=2.95,MIN_SEP=0.95;
@@ -889,21 +921,22 @@ function resetFighter(f,x){
 }
 function startMatch(){
   G.scoreP=0;G.scoreC=0;G.round=1;G.timeLeft=90;G.suddenDeath=false;
-  G.elapsed=0;G.winner=null;G.stats={parry:0,feint:0,thrust:0};
+  G.elapsed=0;G.winner=null;G.stats={parry:0,feint:0,thrust:0,inject:0};G.inject=null;hideInjectUI();
   G.playerParryRecent=0;
   el('titlePanel').hidden=true;el('resultPanel').hidden=true;
   el('hud').classList.add('on');el('controls').classList.add('on');
   startRound(true);
 }
 function startRound(first){
+  G.inject=null;hideInjectUI();
   resetFighter(player,-1.75);resetFighter(cpu,1.75);
   G.mode='intro';G.modeT=0.85;G.slowmo=1;G.zoom=0;
   toast('第'+G.round+'ラウンド'+(G.suddenDeath?'（サドンデス）':''),
-    first?'先に相手を突き刺した方がパパ。2本先取で決着。':'構えて——',1500);
+    first?'刺して注入しきった方がパパ。2本先取で決着。':'構えて——',1500);
   updateHUD();
 }
 function toTitle(){
-  G.mode='title';G.slowmo=1;G.zoom=0;
+  G.mode='title';G.slowmo=1;G.zoom=0;G.inject=null;hideInjectUI();
   resetFighter(player,-1.75);resetFighter(cpu,1.75);
   el('hud').classList.remove('on');el('controls').classList.remove('on');
   el('resultPanel').hidden=true;el('titlePanel').hidden=false;
@@ -1002,8 +1035,8 @@ function resolveHit(att,def){
     toast('剣がぶつかった！','両者、弾かれて仕切り直し',1500);
     return true;
   }
-  /* clean hit */
-  scorePoint(att,def,tip);
+  /* clean hit: the sword sticks in — injection phase, no point yet */
+  startInjection(att,def,tip);
   return true;
 }
 
@@ -1017,10 +1050,195 @@ function scorePoint(att,def,tip){
   att.state='celebrate';att.stateT=1.6;
   G.mode='roundEnd';G.modeT=1.75;G.slowmo=reduced?0.7:0.28;G.zoom=1;
   var matchOver=G.scoreP>=2||G.scoreC>=2||G.suddenDeath;
-  if(att===player)toast('刺した！ あなたが一本','この一本で、あなたが父親役に近づいた',2600);
-  else toast('刺された… あいてが一本','このままではママになって卵を育てる側に',2600);
+  if(att===player)toast('注入完了！ あなたが一本','刺して注入しきった。あなたが父親役に近づいた',2600);
+  else toast('注入された… あいてが一本','このままではママになって卵を育てる側に',2600);
   updateHUD();
   G.pendingMatchOver=matchOver;
+}
+
+/* ================= injection phase =================
+   A landed thrust only sticks the sword in. The point is scored when
+   the injection gauge fills; if it empties, the defender breaks free.
+   Attacker: hold thrust + push the stick the way the defender thrashes.
+   Defender (player): shake the stick / mash parry to tear free.
+   Defender (CPU): picks thrash directions from gauge, stamina, the
+   player's stick and arena space — no dice.
+   Attacker (CPU): injects at a difficulty rate, slowed by the player's
+   struggling, and abandons the hold when spent and losing. */
+var thrustPointerHeld=false;
+function hideInjectUI(){
+  var box=el('inject');if(box)box.classList.remove('on');
+  el('toast').classList.remove('belowInject');
+  el('btnThrust').classList.remove('injectPulse');
+  el('btnParry').classList.remove('injectPulse');
+}
+function dirDeg(d){return d.x>0.5?0:(d.x<-0.5?180:(d.y>0.5?-90:90));}
+function chooseThrash(inj){
+  var def=inj.def,dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}],best=dirs[0],bestScore=-1e9;
+  for(var i=0;i<dirs.length;i++){
+    var d=dirs[i],score=0;
+    /* thrash away from where the player's stick already points */
+    score+=-(d.x*stickVec.x+d.y*stickVec.y)*2.2;
+    /* prefer directions with room to move */
+    if(d.x>0)score+=(ARENA_X-def.x)/ARENA_X*0.9;
+    if(d.x<0)score+=(def.x+ARENA_X)/ARENA_X*0.9;
+    if(d.y>0)score+=(0.85-def.yOff)*1.1;
+    if(d.y<0)score+=(def.yOff+0.28)*1.1;
+    /* as the gauge fills, change height — harder to follow while holding */
+    if(inj.gauge>62&&d.y!==0)score+=0.55;
+    /* never keep thrashing the same way: force a read */
+    if(d.x===inj.dir.x&&d.y===inj.dir.y)score-=1.5;
+    if(score>bestScore){bestScore=score;best=d;}
+  }
+  inj.dir=best;
+  var iv=1.15-inj.gauge*0.0045;
+  if(def.stamina<25)iv*=1.35; /* tired defender thrashes slower */
+  inj.dirTimer=Math.max(0.62,iv);
+  el('injectArrow').firstElementChild.style.transform='rotate('+dirDeg(best)+'deg)';
+}
+function startInjection(att,def,tip){
+  G.mode='inject';G.slowT=reduced?0:0.4;G.zoom=0.35;
+  var inj={
+    att:att,def:def,gauge:16,t:0,
+    dir:{x:att.facing,y:0},dirTimer:1.0,
+    anchorX:clamp(att.x+att.facing*1.12,-ARENA_X,ARENA_X),
+    anchorY:clamp((att.yOff+def.yOff)/2,-0.1,0.7),
+    struggleRecent:0,pause:0,flickCd:0,prevStick:{x:0,y:0},
+    particleT:0,soundT:0,lastRate:0
+  };
+  G.inject=inj;
+  att.state='inject';att.stateT=999;att.hitDone=true;att.vx=0;
+  def.state='struggle';def.stateT=999;def.flash=1;def.vx=0;
+  thudHit();
+  G.shake=reduced?0:0.2;
+  burst(tip.x,tip.y,0.4,0xffd9ec,30,2.0,0.15,0.8,0.7);
+  burst(tip.x,tip.y,0.4,0xffffff,14,1.3,0.11,0.6,0.9);
+  var box=el('inject');
+  box.classList.add('on');
+  el('toast').classList.add('belowInject');
+  box.classList.toggle('def',def===player);
+  if(att===player){
+    el('injectLabel').textContent='注入中';
+    el('injectHint').textContent='矢印の方向へスティック＋突きボタン長押しで注入';
+    el('btnThrust').classList.add('injectPulse');
+    chooseThrash(inj);
+    toast('刺さった！注入せよ','暴れる相手の方向へ追従しながら長押し。抜かれたら一本にならない',2600);
+  }else{
+    el('injectLabel').textContent='振りほどけ！';
+    el('injectHint').textContent='スティックを素早く振る／盾ボタン連打で振りほどく';
+    el('btnParry').classList.add('injectPulse');
+    toast('刺された！振りほどけ','注入しきられる前に暴れて剣を抜かせよう',2600);
+  }
+  updateInjectUI(0);
+}
+function updateInjectUI(rate){
+  var inj=G.inject;if(!inj)return;
+  el('injectBar').firstElementChild.style.width=clamp(inj.gauge,0,100)+'%';
+  el('inject').classList.toggle('falling',rate<0);
+}
+function struggleBurst(amount){
+  var inj=G.inject;
+  if(!inj||G.mode!=='inject'||inj.def!==player)return false;
+  if(inj.def.stamina<=0)amount*=0.35; /* spent defender can barely thrash */
+  inj.gauge-=amount;
+  inj.struggleRecent+=1;
+  inj.pause=Math.max(inj.pause,0.12);
+  burst(player.x+0.3,1.5+player.yOff,0.4,0xffc2d1,8,1.2,0.11,0.45,0.8);
+  pop(340);
+  return true;
+}
+function breakFree(inj,abandoned){
+  var att=inj.att,def=inj.def;
+  G.inject=null;hideInjectUI();G.zoom=0;
+  G.mode='fight';
+  att.state='recover';att.stateT=abandoned?0.45:0.85;att.vx=-att.facing*2.2;
+  def.state='evade';def.stateT=0.3;def.vx=att.facing*3.2;
+  spend(att,abandoned?4:8);spend(def,6);
+  cpu.aiTimer=Math.max(cpu.aiTimer,0.4);cpu.aiPlan='space';
+  clang(false);whoosh();
+  burst((att.x+def.x)/2,1.55+(att.yOff+def.yOff)/2,0.4,0xcdf6ec,22,1.9,0.13,0.6,0.8);
+  if(abandoned)toast('あいてが注入を諦めた','スタミナ切れで剣を抜いて退いた。仕切り直し',2200);
+  else if(att===player)toast('振りほどかれた！','剣が抜けた——一本にはならない。体勢を立て直そう',2400);
+  else toast('振りほどいた！','注入を阻止した。相手は体勢を崩している、今が突きどき',2400);
+}
+function completeInjection(inj){
+  var att=inj.att,def=inj.def;
+  G.inject=null;hideInjectUI();
+  if(att===player)G.stats.inject++;
+  scorePoint(att,def,swordTip(att));
+}
+function updateInjection(dt,time){
+  var inj=G.inject;if(!inj)return;
+  var att=inj.att,def=inj.def;
+  inj.t+=dt;
+  var rate=0,grace=inj.t<0.55;
+  if(att===player){
+    /* CPU defender: thrash direction from gauge / stamina / stick / space */
+    inj.dirTimer-=dt;
+    if(inj.dirTimer<=0)chooseThrash(inj);
+    var power=(def.stamina>50?1.15:(def.stamina>25?1:0.65))*(inj.gauge>70?1.2:1);
+    var held=thrustPointerHeld||keys['j']||keys['z'];
+    var mag=Math.sqrt(stickVec.x*stickVec.x+stickVec.y*stickVec.y);
+    var match=stickVec.x*inj.dir.x+stickVec.y*inj.dir.y;
+    var following=match>0.35,neutral=mag<=0.45;
+    if(held&&following)rate=24;
+    else if(held&&neutral)rate=-8;
+    else if(held)rate=-16*power;
+    else if(following)rate=-4;
+    else if(neutral)rate=-14*power;
+    else rate=-20*power;
+    if(att.stamina<=0)rate-=10;
+    att.stamina=clamp(att.stamina-(held?6:2)*dt,0,100);
+    def.stamina=clamp(def.stamina-9*dt,0,100);
+    /* bodies locked together; defender thrashes, attacker follows */
+    var thr=0.1+0.07*Math.sin(time*13);
+    def.x=inj.anchorX+inj.dir.x*thr;
+    def.yOff=clamp(inj.anchorY+inj.dir.y*thr,-0.28,0.85);
+    att.x=inj.anchorX-att.facing*1.12+stickVec.x*0.14;
+    att.yOff=clamp(inj.anchorY+stickVec.y*0.1,-0.28,0.85);
+  }else{
+    /* CPU attacker: steady injection, slowed by the player's struggling */
+    inj.struggleRecent=Math.max(0,inj.struggleRecent-2.2*dt);
+    inj.flickCd-=dt;
+    var mag2=Math.sqrt(stickVec.x*stickVec.x+stickVec.y*stickVec.y);
+    var pmag=Math.sqrt(inj.prevStick.x*inj.prevStick.x+inj.prevStick.y*inj.prevStick.y);
+    if(mag2>0.65&&pmag>0.65&&inj.flickCd<=0&&
+       (stickVec.x*inj.prevStick.x+stickVec.y*inj.prevStick.y)<-0.25){
+      struggleBurst(3);inj.flickCd=0.2;
+    }
+    inj.prevStick.x=stickVec.x;inj.prevStick.y=stickVec.y;
+    if(inj.pause>0){inj.pause-=dt;rate=-6;}
+    else rate=DIFF[G.diff].injectRate*clamp(1-inj.struggleRecent*0.07,0.3,1);
+    if(att.stamina<=0)rate-=8;
+    att.stamina=clamp(att.stamina-5*dt,0,100);
+    def.stamina=clamp(def.stamina-7*dt,0,100);
+    /* CPU judges the hold: spent and losing ground, it pulls out */
+    if(att.stamina<14&&inj.gauge<40&&inj.struggleRecent>2.5){
+      breakFree(inj,true);return;
+    }
+    var thr2=0.08+0.06*Math.sin(time*12);
+    def.x=inj.anchorX+stickVec.x*0.13;
+    def.yOff=clamp(inj.anchorY+stickVec.y*0.13+thr2*0.4,-0.28,0.85);
+    att.x=inj.anchorX-att.facing*1.12+stickVec.x*0.07;
+    att.yOff=clamp(inj.anchorY+stickVec.y*0.07,-0.28,0.85);
+  }
+  att.vx=0;def.vx=0;
+  if(grace&&rate<0)rate=0; /* a beat to read the phase before it can slip */
+  if(grace&&att!==player&&rate>0)rate=0;
+  inj.gauge=clamp(inj.gauge+rate*dt,-5,100);
+  inj.lastRate=rate;
+  /* foam bubbles at the stuck point; rising pitch while it fills */
+  inj.particleT-=dt;
+  if(inj.particleT<=0){
+    inj.particleT=0.18;
+    burst((att.x+def.x)/2,1.5+(att.yOff+def.yOff)/2,0.42,
+      rate>0?0xffe9a8:0xffc2d1,5,0.7,0.1,0.55,0.9);
+  }
+  inj.soundT-=dt;
+  if(rate>0&&inj.soundT<=0){inj.soundT=0.3;pop(560+inj.gauge*5);}
+  updateInjectUI(rate);
+  if(inj.gauge>=100)completeInjection(inj);
+  else if(inj.gauge<=0)breakFree(inj,false);
 }
 
 function endMatch(){
@@ -1040,11 +1258,12 @@ function endMatch(){
   el('resultKicker').textContent='決着 ・ '+G.scoreP+' — '+G.scoreC+'（'+DIFF[G.diff].label+'）';
   el('resultTitle').innerHTML=playerWon?'あなたが<span class="papa">パパ</span>になった！':'あなたが<span class="mama">ママ</span>になった…';
   el('resultText').innerHTML=playerWon
-    ?'先に相手を突き刺したあなたが<b>父親役</b>を勝ち取りました。あいては母親役として、受精卵を抱えて育てる側へ。負担の少ない役を懸けた決闘、あなたの勝ちです。'
-    :'先に刺されたあなたが<b>母親役</b>に。卵を抱えて育てるのは、負担の大きいこちらの役。あいては父親役を勝ち取って悠々としています。次こそ先に刺そう。';
+    ?'相手を突き刺して注入しきったあなたが<b>父親役</b>を勝ち取りました。あいては母親役として、受精卵を抱えて育てる側へ。負担の少ない役を懸けた決闘、あなたの勝ちです。'
+    :'刺されて注入されたあなたが<b>母親役</b>に。卵を抱えて育てるのは、負担の大きいこちらの役。あいては父親役を勝ち取って悠々としています。次こそ刺して注入しきろう。';
   el('statTime').textContent=fmtElapsed(G.elapsed);
   el('statParry').textContent=G.stats.parry;
   el('statFeint').textContent=G.stats.feint;
+  el('statInject').textContent=G.stats.inject;
   setTimeout(function(){
     if(G.mode==='matchEnd')el('resultPanel').hidden=false;
   },900);
@@ -1089,6 +1308,15 @@ function updateFighter(f,opp,dt,time){
     case 'evade':
       tLean=-0.8;tRear=0.25;tTilt=0.4;
       if(f.stateT<=0){f.state='recover';f.stateT=0.16;}
+      break;
+    case 'inject':
+      tExt=1;tLean=0.75+Math.sin(time*9+f.phase)*0.06;tTilt=0.02;
+      tTwist=Math.sin(time*7+f.phase)*0.15;
+      break;
+    case 'struggle':
+      tRear=0.55+Math.sin(time*13+f.phase)*0.18;
+      tTwist=Math.sin(time*11+f.phase)*0.85;
+      tLean=-0.45+Math.sin(time*10+f.phase)*0.2;tTilt=-0.5;tBack=0.5;
       break;
     case 'hit':
       tRear=G.mode==='matchEnd'?0.55:0.85;tLean=-0.6;tTilt=-0.7;tBack=0.6;
@@ -1247,7 +1475,7 @@ function stickEnd(e){
 stickEl.addEventListener('pointerup',stickEnd);
 stickEl.addEventListener('pointercancel',stickEnd);
 
-function bindAction(id,fn){
+function bindAction(id,fn,onUp){
   var b=el(id);
   b.addEventListener('pointerdown',function(e){
     e.preventDefault();audio();
@@ -1255,11 +1483,15 @@ function bindAction(id,fn){
     fn();
   });
   ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-    b.addEventListener(ev,function(){b.classList.remove('pressed');});
+    b.addEventListener(ev,function(){b.classList.remove('pressed');if(onUp)onUp();});
   });
 }
-bindAction('btnThrust',function(){doThrust(player);});
+bindAction('btnThrust',function(){
+  thrustPointerHeld=true; /* held = keep injecting once the sword sticks */
+  doThrust(player);
+},function(){thrustPointerHeld=false;});
 bindAction('btnParry',function(){
+  if(struggleBurst(3.5))return; /* stabbed: mash to tear free */
   /* pushing away from the opponent turns parry into an evade dash */
   var away=stickVec.x*player.facing<-0.45||keys['arrowleft']||keys['a'];
   doParry(player,!!away);
@@ -1272,7 +1504,7 @@ window.addEventListener('keydown',function(e){
   if(keys[k])return;keys[k]=true;audio();
   if(G.mode==='title'&&(k==='enter'||k===' ')){startMatch();return;}
   if(k==='j'||k==='z')doThrust(player);
-  else if(k==='k'||k==='x')doParry(player,!!(keys['arrowleft']||keys['a']));
+  else if(k==='k'||k==='x'){if(!struggleBurst(3.5))doParry(player,!!(keys['arrowleft']||keys['a']));}
   else if(k==='l'||k==='c')doFeint(player);
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
 });
@@ -1338,7 +1570,8 @@ function frame(nowMs){
     var rawDt=Math.min((nowMs-lastMs)/1000,0.05);
     lastMs=nowMs;
     /* slow-motion easing */
-    var targetSlow=(G.mode==='roundEnd')?(reduced?0.7:0.28):1;
+    if(G.slowT>0)G.slowT-=rawDt;
+    var targetSlow=(G.mode==='roundEnd')?(reduced?0.7:0.28):(G.slowT>0?0.32:1);
     G.slowmo=lerp(G.slowmo,targetSlow,1-Math.exp(-rawDt*7));
     var dt=rawDt*G.slowmo;
     perfT+=dt;
@@ -1374,6 +1607,10 @@ function frame(nowMs){
         player.x=clamp(player.x-push,-ARENA_X,ARENA_X);
         cpu.x=clamp(cpu.x+push,-ARENA_X,ARENA_X);
       }
+      updateHUD();
+    }else if(G.mode==='inject'){
+      G.elapsed+=rawDt; /* the 1-hour clock holds while the sword is in */
+      updateInjection(dt,time);
       updateHUD();
     }else if(G.mode==='roundEnd'){
       G.modeT-=rawDt;
@@ -1464,11 +1701,20 @@ requestAnimationFrame(frame);
 window.__papaGame={
   state:function(){return{mode:G.mode,scoreP:G.scoreP,scoreC:G.scoreC,round:G.round,
     timeLeft:G.timeLeft,playerState:player.state,cpuState:cpu.state,
-    playerX:player.x,cpuX:cpu.x,diff:G.diff,glbLoaded:glbLoaded,glbFailed:glbFailed};},
+    playerX:player.x,cpuX:cpu.x,diff:G.diff,glbLoaded:glbLoaded,glbFailed:glbFailed,
+    injectGauge:G.inject?Math.round(G.inject.gauge):null,
+    injectAtt:G.inject?(G.inject.att===player?'player':'cpu'):null,
+    injectDir:G.inject?{x:G.inject.dir.x,y:G.inject.dir.y}:null,
+    stick:{x:stickVec.x,y:stickVec.y}};},
   start:startMatch,
   thrust:function(){return doThrust(player);},
+  cpuThrust:function(){return doThrust(cpu);},
   parry:function(){return doParry(player,false);},
-  feint:function(){return doFeint(player);}
+  feint:function(){return doFeint(player);},
+  place:function(px,cx,py,cy){player.x=px;cpu.x=cx;player.yOff=py||0;cpu.yOff=cy||0;},
+  holdThrust:function(v){thrustPointerHeld=!!v;},
+  setStick:function(x,y){stickVec.x=x;stickVec.y=y;},
+  mash:function(){return struggleBurst(3.5);}
 };
 })();
 </script>
